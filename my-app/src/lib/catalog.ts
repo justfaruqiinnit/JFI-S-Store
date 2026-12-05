@@ -28,7 +28,7 @@ export type Product = {
   gallery: GalleryImage[];
 };
 
-export type GalleryImage = { src: string; colour: string; angle: string };
+export type GalleryImage = { url: string; colour: string; angle: string };
 
 /** Photos for a colour: that colour's shots plus untagged ones; falls back to every photo, then the main image. */
 export function imagesForColour(p: Pick<Product, "image" | "gallery" | "name">, colour: string): GalleryImage[] {
