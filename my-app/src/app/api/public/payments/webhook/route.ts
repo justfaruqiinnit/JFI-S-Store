@@ -3,7 +3,7 @@
 import { type StripeEnv, verifyWebhook } from "@/lib/stripe.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-export const runtime = "nodejs";
+// export const runtime = "nodejs";
 
 async function handle(request: Request, env: StripeEnv) {
   const event = await verifyWebhook(request, env);

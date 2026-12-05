@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth";
 
-export const runtime = "nodejs";
+// export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {

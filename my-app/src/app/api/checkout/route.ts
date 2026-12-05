@@ -6,7 +6,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createStripeClient, getStripeErrorMessage, type StripeEnv } from "@/lib/stripe.server";
 import { priceCart } from "@/lib/checkout";
 
-export const runtime = "nodejs";
+// export const runtime = "nodejs";
 
 const input = z.object({
   lines: z.array(z.object({ slug: z.string().max(120), size: z.string().max(40), colour: z.string().max(60), qty: z.number().int().min(1).max(10) })).min(1).max(30),
