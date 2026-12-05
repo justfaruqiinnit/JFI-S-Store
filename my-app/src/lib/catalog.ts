@@ -74,7 +74,7 @@ export const toProduct = (r: Tables<"products">): Product => ({
   ...(r.sale_price_pence != null ? { salePrice: r.sale_price_pence } : {}),
   colours: r.colours,
   sizes: r.sizes,
-  image: r.image_src || fallbackImage[r.category] || hoodies.src,
+  image: r.image_url || fallbackImage[r.category] || hoodies.src,
   isNew: r.is_new,
   description: r.description,
   stock: r.stock,
