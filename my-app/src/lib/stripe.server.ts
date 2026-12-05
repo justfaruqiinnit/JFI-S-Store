@@ -21,7 +21,7 @@ export function getConnectionApiKey(env: StripeEnv): string {
 // Standard Stripe API connection. The selected test/live secret never leaves the server.
 export function createStripeClient(env: StripeEnv): Stripe {
   return new Stripe(getConnectionApiKey(env), {
-    apiVersion: '2026-03-25.dahlia',
+    // apiVersion: '2026-03-25.dahlia',
     httpClient: Stripe.createFetchHttpClient(),
   });
 }

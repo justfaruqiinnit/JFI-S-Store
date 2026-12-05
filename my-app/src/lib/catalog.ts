@@ -79,7 +79,7 @@ export const toProduct = (r: Tables<"products">): Product => ({
   description: r.description,
   stock: r.stock,
   published: r.published,
-  gallery: Array.isArray(r.gallery) ? (r.gallery as unknown as GalleryImage[]).filter((g) => g && typeof g.src === "string") : [],
+  gallery: Array.isArray(r.gallery) ? (r.gallery as unknown as GalleryImage[]).filter((g) => g && typeof g.url === "string") : [],
 });
 
 /** Products visible to the current viewer (RLS: shoppers see published only, admins see all). */
