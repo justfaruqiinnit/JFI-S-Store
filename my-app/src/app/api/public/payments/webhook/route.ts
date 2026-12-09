@@ -29,7 +29,12 @@ async function handle(request: Request, env: StripeEnv) {
 
 export async function POST(request: Request) {
   const rawEnv = new URL(request.url).searchParams.get("env");
-  if (rawEnv !== "sandbox" && rawEnv !== "live") return Response.json({ received: true, ignored: "invalid env" });
+  if (rawEnv !== "sandbox" && rawEnv !== "live") {
+  return Response.json(
+    { error: "Missing or invalid webhook env" },
+    { status: 400 },
+  );
+}
   try {
     await handle(request, rawEnv);
     return Response.json({ received: true });

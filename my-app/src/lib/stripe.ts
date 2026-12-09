@@ -9,7 +9,7 @@ const clientToken = process.env.NEXT_PUBLIC_PAYMENTS_CLIENT_TOKEN;
 function paymentsEnvironment(): StripeEnv {
   if (clientToken?.startsWith("pk_test_")) return "sandbox";
   if (clientToken?.startsWith("pk_live_")) return "live";
-  throw new Error("Payments are not configured for this build. Complete go-live in your Lovable project to enable checkout.");
+  throw new Error("Payments are not configured for this build. Complete go-live in your workspace project to enable checkout.");
 }
 
 let stripePromise: Promise<Stripe | null> | null = null;

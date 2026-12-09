@@ -1,7 +1,7 @@
 /**
  * Server-only Stripe client for the standalone Next.js app. Secret keys stay in
  * server environment variables; no browser code imports this module. The checkout
- * payload and webhook verification rules are unchanged from the Lovable version.
+ * 
  */
 import Stripe from 'stripe';
 const getEnv = (key: string): string => {

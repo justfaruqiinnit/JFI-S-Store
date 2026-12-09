@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     description: "Premium UK streetwear for real people. Modern. Comfortable. Authentic.",
     type: "website",
   },
-  twitter: { card: "summary_large_image", site: "@Lovable" },
+  twitter: { card: "summary_large_image", site: "@JFI" },
   icons: {
   icon: { url: favicon.src, type: "image/svg+xml" },
 },

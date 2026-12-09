@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { formatGBP } from "@/lib/catalog";
 import { useIsAdmin } from "@/hooks/use-is-admin";
+import type { OrderItem } from "@/lib/checkout";
 import { Inbox } from "@/components/site/Inbox";
 import { useRequiredUser } from "@/components/providers/AuthGate";
 
@@ -25,13 +26,18 @@ export default function Account() {
     },
   });
   const orders = useQuery({
-    queryKey: ["orders", user.id],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("orders").select("id, order_number, status, total_pence, created_at").not("status", "in", "(pending,cancelled)").order("created_at", { ascending: false });
-      if (error) throw error;
-      return data;
-    },
-  });
+  queryKey: ["orders", user.id],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("orders")
+      .select("id, order_number, status, total_pence, created_at, items")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+    return data;
+  },
+});
   const save = useMutation({
     mutationFn: async (v: { full_name: string; phone: string }) => {
       const { error } = await supabase.from("profiles").upsert({ id: user.id, ...v });
@@ -78,25 +84,111 @@ export default function Account() {
             </form>
           )}
         </section>
-        <section>
-          <h2 className="text-lg font-extrabold">Order history</h2>
-          {orders.isLoading ? <p className="mt-4 text-sm text-muted-foreground">Loading…</p> :
-            !orders.data?.length ? (
-              <div className="mt-4 rounded-md bg-card p-8 text-center">
-                <p className="font-semibold">No orders yet.</p>
-                <Link to="/shop" className="mt-3 inline-block text-sm font-semibold text-brand">Start shopping</Link>
+       <section>
+  <h2 className="text-lg font-extrabold">Order history</h2>
+
+  {orders.isLoading ? (
+    <p className="mt-4 text-sm text-muted-foreground">Loading your orders…</p>
+  ) : orders.isError ? (
+    <div className="mt-4 rounded-md bg-card p-4 text-sm">
+      <p>We couldn’t load your orders.</p>
+      <button
+        type="button"
+        onClick={() => void orders.refetch()}
+        className="mt-2 font-semibold text-brand underline"
+      >
+        Try again
+      </button>
+    </div>
+  ) : !orders.data?.length ? (
+    <div className="mt-4 rounded-md bg-card p-8 text-center">
+      <p className="font-semibold">No orders yet.</p>
+      <Link
+        to="/shop"
+        className="mt-3 inline-block text-sm font-semibold text-brand"
+      >
+        Start shopping
+      </Link>
+    </div>
+  ) : (
+    <ul className="mt-4 divide-y rounded-md bg-card">
+      {orders.data.map((order) => {
+        const items = Array.isArray(order.items)
+          ? (order.items as unknown as OrderItem[])
+          : [];
+
+        const subtotal = items.reduce(
+          (sum, item) => sum + item.unit_pence * item.qty,
+          0,
+        );
+
+        return (
+          <li key={order.id} className="p-4 text-sm">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="font-bold">{order.order_number}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {new Date(order.created_at).toLocaleDateString("en-GB")}
+                  {" · "}
+                  <span className="capitalize">{order.status}</span>
+                </p>
               </div>
-            ) : (
-              <ul className="mt-4 divide-y rounded-md bg-card">
-                {orders.data.map((o) => (
-                  <li key={o.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 p-4 text-sm">
-                    <div className="min-w-0"><p className="font-semibold">{o.order_number}</p><p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleDateString("en-GB")} · <span className="capitalize">{o.status}</span></p></div>
-                    <span className="font-semibold">{formatGBP(o.total_pence)}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-        </section>
+              <span className="font-bold">{formatGBP(order.total_pence)}</span>
+            </div>
+
+            <details className="mt-3">
+              <summary className="w-fit cursor-pointer font-semibold text-brand">
+                View details
+              </summary>
+
+              {items.length > 0 ? (
+                <div className="mt-3 border-t pt-3">
+                  <ul className="space-y-3">
+                    {items.map((item, index) => (
+                      <li
+                        key={`${item.slug}-${item.size}-${item.colour}-${index}`}
+                        className="flex justify-between gap-4"
+                      >
+                        <div>
+                          <p className="font-semibold">{item.name}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {[item.colour, item.size, `Qty ${item.qty}`]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </p>
+                        </div>
+                        <span>{formatGBP(item.unit_pence * item.qty)}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <dl className="mt-4 space-y-1 border-t pt-3">
+                    <div className="flex justify-between">
+                      <dt>Subtotal</dt>
+                      <dd>{formatGBP(subtotal)}</dd>
+                    </div>
+                    <div className="flex justify-between">
+                      <dt>UK delivery</dt>
+                      <dd>{formatGBP(order.total_pence - subtotal)}</dd>
+                    </div>
+                    <div className="flex justify-between font-bold">
+                      <dt>Order total</dt>
+                      <dd>{formatGBP(order.total_pence)}</dd>
+                    </div>
+                  </dl>
+                </div>
+              ) : (
+                <p className="mt-3 text-sm text-muted-foreground">
+                  Item details are unavailable for this order.
+                </p>
+              )}
+            </details>
+          </li>
+        );
+      })}
+    </ul>
+  )}
+</section>
       </div>
       <section className="mt-12">
         <div className="flex items-end justify-between gap-4">
